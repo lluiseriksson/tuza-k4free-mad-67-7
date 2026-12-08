@@ -1,0 +1,7 @@
+{
+  "cert_id": "C01_ast_zero_float",
+  "passed": true,
+  "script_sha256": "6a340a9d47179014960611678f836a65879de24dd30b8adc17020947253e4d40",
+  "sha256": "aafe75537194df49fa413dcba69c88bc2440160bb9a4ea1e3be12838fc5f29d5",
+  "violations": 0
+}

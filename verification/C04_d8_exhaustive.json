@@ -1,0 +1,9 @@
+{
+  "cert_id": "C04_d8_exhaustive",
+  "delta3_deg_valid_checked": 390,
+  "non_iso_strict_hall": 3,
+  "non_star_reducible": 0,
+  "passed": true,
+  "sha256": "cdb897a3ea8c7be0abddbfd9e129eb8d24c103bf3a741a053c3126c9f7ea9d09",
+  "valid_R4_masks": 18
+}

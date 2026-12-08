@@ -1,0 +1,12 @@
+{
+  "cert_id": "C05_d9_exhaustive_classification",
+  "deg_union_ok": 4011,
+  "k5_canonical": 13,
+  "k5_labeled_tf_nonempty": 387,
+  "non_iso_non_star_reducible": 4,
+  "non_iso_star_reducible": 166,
+  "non_iso_strict_hall": 170,
+  "passed": true,
+  "sha256": "5252731f749d5d30bb6acabcda7c6c62f21736e0942716a482d49861e533bd1e",
+  "total_combos": 14442
+}

@@ -1,0 +1,9 @@
+name = "tuza_k4free"
+version = "0.1.0"
+defaultTargets = ["TuzaK4Free"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "TuzaK4Free"

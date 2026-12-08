@@ -1,0 +1,37 @@
+{
+  "cert_id": "C02_d_le_6_exhaustive",
+  "counts": {
+    "d1": {
+      "non_red": 0,
+      "strict_hall": 0,
+      "tf_min1": 0
+    },
+    "d2": {
+      "non_red": 0,
+      "strict_hall": 0,
+      "tf_min1": 1
+    },
+    "d3": {
+      "non_red": 0,
+      "strict_hall": 0,
+      "tf_min1": 3
+    },
+    "d4": {
+      "non_red": 0,
+      "strict_hall": 0,
+      "tf_min1": 22
+    },
+    "d5": {
+      "non_red": 0,
+      "strict_hall": 12,
+      "tf_min1": 237
+    },
+    "d6": {
+      "non_red": 0,
+      "strict_hall": 0,
+      "tf_min1": 3961
+    }
+  },
+  "passed": true,
+  "sha256": "087e5716b8a9e9c5e76895b22fe0f7acb54d35f5aaaad7fa526c1480d2e33b30"
+}

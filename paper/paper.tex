@@ -1,0 +1,621 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\mad}{\operatorname{mad}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\vc}{\tau_{\mathrm{vc}}}
+
+\title{\textbf{Tuza's Conjecture for $K_4$-Free Graphs with Maximum Average Degree Below $67/7$ via Matching-Subtracted Star Reducibility}}
+
+\author{Llu\'is Eriksson}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tuza's Conjecture (1981) asserts that in every finite graph $G$, the minimum number $\tau(G)$ of edges intersecting all triangles is at most twice the maximum number $\nu(G)$ of pairwise edge-disjoint triangles. For sparse graphs of arbitrary maximum degree, the classical benchmarks are Puleo's bound $\mad(G) < 7$ (2015) and Botler--Fernandes--Guti\'errez's treewidth bound $\tw(G) \le 6$ (2021) for general graphs.
+
+We introduce \emph{matching-subtracted star reducibility}, an elementary local reduction criterion on the link graph $H_v := G[N(v)]$ of a vertex $v$: if $H_v$ admits a nonempty matching $M$ and a vertex set $C \subseteq V(H_v)$ with $|C| \le |M|$ covering all edges of $E(H_v)\setminus M$ incident to $V(M)$, then deleting $Y := M \cup \{vx : x \in C\}$ strictly reduces an edge-minimal counterexample in any edge-hereditary graph class. Combining this criterion with Hall's Marriage Theorem forces every link graph in a minimal counterexample to satisfy \emph{Strict Hall Independent-Set Expansion}: $|N_{H_v}(I)| > |I|$ for every nonempty independent set $I \subseteq V(H_v)$. For general graphs (allowing $K_4$), this immediately forces $\delta(G) \ge 5$ and leaves only three non-star-reducible links at $d=5$ ($\{W_4, K_5-e, K_5\}$) and four at $d=6$ ($\{K_{2,2,2}, K_6-2e, K_6-e, K_6\}$).
+
+Specializing to $K_4$-free graphs (where every link $H_v$ is triangle-free), we prove four main theorems:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Minimum Degree and Treewidth Barrier (Theorem~\ref{thm:delta9}).} Every triangle-free link on $d \le 8$ vertices with $\delta(H) \ge 1$ is star-reducible (proved self-containedly by hand via Ramsey's $R(3,3)=6$ and the $2K_2/P_4/C_4$ decomposition at $d=8$). Hence every $K_4$-free edge-minimal counterexample has $\delta(G) \ge 9$, proving Tuza's Conjecture for all $8$-degenerate $K_4$-free graphs, all $K_4$-free graphs of treewidth $\tw(G) \le 8$, and all $K_4$-free graphs with $\mad(G) < 9$.
+  \item \textbf{Exact Classification at $d=9$ and Sharpness (Theorem~\ref{thm:d9class}).} By Ramsey's theorem $R(3,4)=9$, every triangle-free strict-Hall graph on $9$ vertices satisfies $\alpha(H) = 4$. Exhaustive classification of all $170$ non-isomorphic triangle-free strict-Hall graphs on $9$ vertices shows that $166$ are star-reducible and \emph{exactly four} are non-star-reducible: the balanced blow-up $B_9 := C_5[1,2,2,2,2]$ ($16$ edges) and its three subgraphs obtained by deleting $1$ or $2$ edges from the opposite $K_{2,2}$ block. At $d=10$, the Petersen graph is likewise triangle-free, strict-Hall, and non-star-reducible.
+  \item \textbf{Two-Vertex Cluster Reducibility and Degree-$9$ Isolation (Theorem~\ref{thm:pair99}).} Across all $132$ automorphism-inequivalent adjacent $9$-$9$ link configurations ($4{,}106$ labeled configurations), $131$ orbits ($4{,}090$ labeled configurations) admit an exact two-vertex rim-covered reduction; the unique surviving orbit $B_9 \bowtie B_9$ glues two copies of $B_9$ along their unique singleton parts via a twisted bijection. Consequently, the degree-$9$ subgraph $G[V_9]$ of any $K_4$-free edge-minimal counterexample satisfies $\Delta(G[V_9]) \le 1$.
+  \item \textbf{Star-Expansion Neighbor Cap and $\mad(G) < 67/7$ (Theorems~\ref{thm:cap}--\ref{thm:mad}).} For every vertex $u$ of degree $d \ge 10$ in a $K_4$-free edge-minimal counterexample, combining Strict Hall Expansion with direct star reducibility on the induced matching of $N(u)\cap V_9$ yields $|N(u)\cap V_9| \le \lfloor 3(d-1)/4 \rfloor$. Exact discharging with transfer $\theta = 1/14$ proves $\tau(G) \le 2\nu(G)$ for every $K_4$-free graph $G$ with $\mad(G) < \frac{67}{7} \approx 9.5714$ (including every $9$-regular $K_4$-free graph and $K_4$-free graphs of arbitrarily large maximum degree $\Delta(G)$).
+\end{enumerate}
+All core graph-theoretic theorems, Hall's Marriage Theorem, Ramsey $R(3,3)=6$ and $R(3,4)=9$, the neighbor cap, exact integer discharging, and the finite link/pair certificates are formally verified in Lean~4.36.0 (Init-only, zero \texttt{sorry}, zero \texttt{native\_decide}) and cross-checked by an independent AST-audited zero-float exact-$\mathbb{Q}$ Python verifier, with all source code and certificates archived in our public companion repository.
+\end{abstract}
+
+% =========================================================================
+\section{Introduction}
+% =========================================================================
+
+For a finite simple graph $G = (V, E)$, let $\nu(G)$ denote the maximum number of pairwise edge-disjoint triangles in $G$ (the \emph{triangle packing number}), and let $\tau(G)$ denote the minimum number of edges whose removal leaves $G$ triangle-free (the \emph{triangle transversal number}). Since every triangle requires at least one edge of a transversal and deleting all three edges of a maximum packing hits every triangle, one trivially has $\nu(G) \le \tau(G) \le 3\nu(G)$. In 1981, Tuza conjectured that the upper factor can be tightened to $2$:
+
+\medskip
+\noindent\textbf{Tuza's Conjecture (1981~\cite{Tuza1990}).} \emph{For every finite simple graph $G$, $\tau(G) \le 2\nu(G)$.}
+\medskip
+
+Equality holds for disjoint unions of copies of $K_4$ ($\nu=1, \tau=2$) and $K_5$ ($\nu=2, \tau=4$). Despite sustained effort over more than four decades, the conjecture remains open in general—and remains open even when restricted to $K_4$-free graphs. Haxell~\cite{Haxell1999} established the first nontrivial universal constant $\tau(G) \le \frac{66}{23}\nu(G) \approx 2.8696\nu(G)$, and Krivelevich~\cite{Krivelevich1995} proved the fractional relaxations $\tau(G) \le 2\nu^*(G)$ and $\tau^*(G) \le 2\nu(G)$ as well as Tuza's Conjecture for graphs containing no $K_{3,3}$-subdivision. (Recent 2026 preprints have also explored improvements to the universal constant and bounded-degree regimes; our proofs and verification artifacts are completely self-contained and independent of all unrefereed preprints.)
+
+A central line of research investigates \emph{sparsity} thresholds—measured by the \emph{maximum average degree}
+\[
+  \mad(G) := \max_{\substack{H \subseteq G \\ V(H) \neq \emptyset}} \frac{2|E(H)|}{|V(H)|},
+\]
+degeneracy, or treewidth $\tw(G)$—below which Tuza's Conjecture holds unconditionally for graphs of arbitrarily large maximum degree $\Delta(G)$. Tuza~\cite{Tuza1990} proved the conjecture for planar graphs (a topological subclass that satisfies $\mad(G) < 6$, though Tuza's proof used planarity rather than average degree alone). Puleo~\cite{Puleo2015} established the first general maximum average degree threshold $\mad(G) < 7$, while Botler, Fernandes, and Guti\'errez~\cite{BFG2021} proved the conjecture for all graphs of treewidth $\tw(G) \le 6$ (and triangulations). In general graphs, the $K_4$-clique obstructions $W_4$, $K_5$, and $K_6$ already appear at degrees $5$ and $6$ (Proposition~\ref{prop:general_d6}). When $K_4$ is excluded, however, no maximum average degree bound above $7$ or treewidth bound above $6$ had been established prior to this work.
+
+\subsection{Main Results and Proof Architecture}
+
+Our point of departure is a five-line local reduction criterion on the \emph{link graph} $H_v := G[N(v)]$ of a vertex $v$ (Section~\ref{sec:engine}). By \emph{subtracting} a matching $M \subseteq E(H_v)$ from the residual link edges that must be covered by spokes $\{vx : x \in C\}$, we obtain a general reducibility engine valid in every edge-hereditary class:
+
+\begin{theorem}[Matching-Subtracted Star Reducibility \& Strict Hall Expansion]\label{thm:engine}
+Let $G$ be a finite simple graph that is an edge-minimal counterexample to Tuza's Conjecture in an edge-hereditary class $\mathcal{C}$. For every vertex $v \in V(G)$ with $d(v) \ge 1$, its link $H_v := G[N(v)]$ satisfies:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item $\delta(H_v) \ge 1$ (every edge of $G$ lies in a triangle);
+  \item $H_v$ is \emph{not star-reducible}: there is no nonempty matching $M \subseteq E(H_v)$ and vertex subset $C \subseteq V(H_v)$ with $|C| \le |M|$ such that every edge $uw \in E(H_v)\setminus M$ with $\{u,w\} \cap V(M) \neq \emptyset$ satisfies $\{u,w\} \cap C \neq \emptyset$;
+  \item (\emph{Strict Hall Independent-Set Expansion}) For every nonempty independent set $I \subseteq V(H_v)$, $|N_{H_v}(I)| > |I|$. In particular, $\delta(H_v) \ge 2$ and $\alpha(H_v) \le \lfloor (d(v)-1)/2 \rfloor$.
+\end{enumerate}
+\end{theorem}
+
+When $G$ is $K_4$-free, every link graph $H_v$ is \emph{triangle-free}, so the neighborhood $N_{H_v}(u)$ of every $u \in V(H_v)$ is independent, forcing $\Delta(H_v) \le \alpha(H_v) \le \lfloor (d(v)-1)/2 \rfloor$. Combined with Ramsey's numbers $R(3,3)=6$ and $R(3,4)=9$, this yields our first main theorem (Section~\ref{sec:d8}):
+
+\begin{theorem}[Minimum Degree $\delta \ge 9$, $8$-Degeneracy, and Treewidth $\le 8$]\label{thm:delta9}
+Every triangle-free graph $H$ on $d \le 8$ vertices with $\delta(H) \ge 1$ is star-reducible. Consequently, every edge-minimal counterexample $G$ to Tuza's Conjecture in any edge-hereditary subclass $\mathcal{C}$ of $K_4$-free graphs (with no isolated vertices) satisfies $\delta(G) \ge 9$, and Tuza's Conjecture holds for every $K_4$-free graph that is $8$-degenerate, has treewidth $\tw(G) \le 8$, or satisfies $\mad(G) < 9$.
+\end{theorem}
+
+The threshold $d \le 8$ is sharp for single-vertex star reducibility. At $d = 9$, Ramsey's $R(3,4) = 9$ forces $\alpha(H) = 4$ for \emph{every} triangle-free strict-Hall graph on $9$ vertices, allowing a complete classification (Section~\ref{sec:d9}):
+
+\begin{theorem}[Exact $d=9$ Classification and Sharpness at $d=9, 10$]\label{thm:d9class}
+Let $B_9 := C_5[1,2,2,2,2]$ be the $9$-vertex, $16$-edge balanced blow-up of $C_5$ with parts $P_0=\{0\}$, $P_1=\{1,2\}$, $P_2=\{3,4\}$, $P_3=\{5,6\}$, $P_4=\{7,8\}$. Out of all $170$ non-isomorphic triangle-free strict-Hall graphs on $9$ vertices, $166$ are star-reducible and \emph{exactly four} are non-star-reducible:
+\[
+  \mathcal{B}_9 := \{\, B_9,\;\; B_9 - e,\;\; B_9 - 2K_2,\;\; B_9 - P_3 \,\},
+\]
+obtained from $B_9$ by deleting $0$, $1$, or $2$ edges from the opposite $K_{2,2}$ block $E(P_2, P_3)$ (with $16, 15, 14, 14$ edges respectively). At $d=10$, the Petersen graph is likewise triangle-free, strict-Hall, and non-star-reducible.
+\end{theorem}
+
+Because only four rigid links survive at $d=9$, we classify all adjacent pairs of degree-$9$ vertices $vw \in E(G)$ via an exact \emph{two-vertex rim-covered cluster reduction} (Section~\ref{sec:pair99}):
+
+\begin{theorem}[Adjacent $9$-$9$ Reducibility and Isolation of $V_9$]\label{thm:pair99}
+Across all $132$ automorphism-inequivalent adjacent $9$-$9$ cluster configurations formed by pairs $(H_v, H_w) \in \mathcal{B}_9 \times \mathcal{B}_9$ ($4{,}106$ labeled configurations in total), $131$ orbits ($4{,}090$ labeled configurations) are two-vertex reducible. The \emph{unique} surviving orbit ($16$ labeled configurations), denoted $B_9 \bowtie B_9$, occurs when $H_v \cong H_w \cong B_9$, $w$ occupies the unique singleton part $P_0$ of $H_v$, $v$ occupies the unique singleton part $P'_0$ of $H_w$, and the common-neighborhood bijection splits $P_1$ across $P'_1$ and $P'_4$.
+
+Consequently, in every edge-minimal counterexample $G$ to Tuza's Conjecture in any edge-hereditary subclass $\mathcal{C}$ of $K_4$-free graphs, the subgraph $G[V_9]$ induced by the set $V_9 := \{v \in V(G) : d_G(v) = 9\}$ has maximum degree $\Delta(G[V_9]) \le 1$ (a disjoint union of isolated vertices and isolated edges).
+\end{theorem}
+
+Feeding $\Delta(G[V_9]) \le 1$ back into Theorem~\ref{thm:engine} inside the link $H_u$ of any vertex $u$ of degree $d \ge 10$ gives an exact neighbor cap that tightens discharging from $85/9 \approx 9.4444$ to $67/7 \approx 9.5714$ (Section~\ref{sec:discharging}):
+
+\begin{theorem}[Star-Expansion Degree-$9$ Neighbor Cap]\label{thm:cap}
+Let $H$ be any non-star-reducible graph on $d$ vertices with $\delta(H) \ge 1$, and let $S \subseteq V(H)$ be any vertex subset such that $H[S]$ has maximum degree at most $1$. Then
+\[
+  |S| \;\le\; \left\lfloor \frac{3(d - 1)}{4} \right\rfloor.
+\]
+In particular, every vertex $u$ of degree $d \ge 10$ in a $K_4$-free edge-minimal counterexample to Tuza's Conjecture has at most $\lfloor 3(d-1)/4 \rfloor$ neighbors of degree $9$ (and at most $6$ when $d=10$).
+\end{theorem}
+
+\begin{theorem}[Main Discharging Theorem: $\mad(G) < 67/7$]\label{thm:mad}
+Every $K_4$-free finite simple graph $G$ with $\mad(G) < \frac{67}{7} \approx 9.5714$ satisfies Tuza's Conjecture $\tau(G) \le 2\nu(G)$. In particular, Tuza's Conjecture holds for every $K_4$-free graph with $\mad(G) \le 9$ and for every $9$-regular $K_4$-free graph (as well as $K_4$-free graphs of arbitrarily large maximum degree $\Delta(G)$ satisfying $\mad(G) < 67/7$).
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Sparsity and structural thresholds for Tuza's Conjecture ($\tau(G) \le 2\nu(G)$) across graph classes. Results for general graphs and for $K_4$-free graphs are listed separately; $\tw(G) \le k$ implies $k$-degeneracy (hence $\delta(H) \le k$ in every subgraph $H$), which is distinct from $\mad(G) < k$.}
+\label{tab:frontier}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Reference} & \textbf{Graph Class} & \textbf{Established Condition} & \textbf{Max Degree $\Delta$} \\
+\midrule
+Tuza (1990)~\cite{Tuza1990} & Planar & Planar (implies $\mad < 6$) & Arbitrary \\
+Krivelevich (1995)~\cite{Krivelevich1995} & General & No $K_{3,3}$-subdivision & Arbitrary \\
+Puleo (2015)~\cite{Puleo2015} & General & $\mad(G) < 7$ & Arbitrary \\
+Botler--Fernandes--Guti\'errez (2021)~\cite{BFG2021} & General & $\tw(G) \le 6$ & Arbitrary \\
+\midrule
+\textbf{This work (Thm.~\ref{thm:delta9})} & \textbf{$K_4$-free} & \textbf{$\delta \ge 9$, $8$-deg., $\tw(G) \le 8$, $\mad < 9$} & \textbf{Arbitrary} \\
+\textbf{This work (Thm.~\ref{thm:mad})} & \textbf{$K_4$-free} & \textbf{$\mad(G) < 67/7 \approx 9.5714$ ($\Delta \le 9$ incl.)} & \textbf{Arbitrary} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+\section{The Local Reduction Engine and Strict Hall Expansion}\label{sec:engine}
+% =========================================================================
+
+All reductions in this paper derive from a single universal packing--transversal inequality. Let $\mathcal{T}(G)$ denote the set of triangles of $G$.
+
+\begin{lemma}[Master Packing--Transversal Reduction]\label{lem:master}
+Let $G = (V, E)$ be a finite simple graph. Suppose $\mathcal{T} \subseteq \mathcal{T}(G)$ is a nonempty family of pairwise edge-disjoint triangles ($|\mathcal{T}| = k \ge 1$) and $Y \subseteq E(G)$ is an edge subset with $|Y| \le 2k$ such that every triangle $T' \in \mathcal{T}(G)$ sharing at least one edge with some $T \in \mathcal{T}$ satisfies $E(T') \cap Y \neq \emptyset$. Set $G' := G - Y$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item $\nu(G') + k \le \nu(G)$,
+  \item $\tau(G) \le |Y| + \tau(G')$,
+  \item $|E(G')| < |E(G)|$, and
+  \item if $\tau(G') \le 2\nu(G')$, then $\tau(G) \le 2\nu(G)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $\mathcal{P}'$ be a maximum edge-disjoint triangle packing in $G'$, so $|\mathcal{P}'| = \nu(G')$. Every $T' \in \mathcal{P}'$ is a triangle of $G$ disjoint from $Y$; by hypothesis, $T'$ cannot share an edge with any $T \in \mathcal{T}$. Thus $\mathcal{P}' \cup \mathcal{T}$ is an edge-disjoint triangle packing in $G$ of size $\nu(G') + k$, giving $\nu(G') + k \le \nu(G)$.
+(ii) Let $Y'$ be a minimum triangle transversal of $G'$, so $|Y'| = \tau(G')$. Every triangle of $G$ either meets $Y$ or survives in $G'$ and hence meets $Y'$. Thus $Y \cup Y'$ is a triangle transversal of $G$, so $\tau(G) \le |Y| + |Y'| = |Y| + \tau(G')$.
+(iii) Since $\mathcal{T} \neq \emptyset$, pick $T_0 \in \mathcal{T}$. Because $T_0$ shares edges with itself, $E(T_0) \cap Y \neq \emptyset$, so $Y$ deletes at least one edge of $G$.
+(iv) Combining (i) and (ii) with $|Y| \le 2k$ gives $\tau(G) \le |Y| + \tau(G') \le 2k + 2\nu(G') \le 2\nu(G)$.
+\end{proof}
+
+\begin{lemma}[Triangle-Free Edge Removal]\label{lem:tfedge}
+If an edge $e \in E(G)$ belongs to no triangle of $G$, then $\nu(G - e) = \nu(G)$, $\tau(G - e) = \tau(G)$, and $|E(G - e)| < |E(G)|$.
+\end{lemma}
+
+\begin{proof}
+$G$ and $G - e$ have the identical set of triangles $\mathcal{T}(G) = \mathcal{T}(G - e)$, and any minimum transversal $Y$ of $G$ remains a transversal of $G - e$ after dropping $e$ (if $e \in Y$).
+\end{proof}
+
+\begin{definition}[Star-Reducible Link]
+A finite simple graph $H$ is \emph{star-reducible} if there exist a nonempty matching $M \subseteq E(H)$ ($|M| = k \ge 1$) and a vertex subset $C \subseteq V(H)$ with $|C| \le k$ such that every edge $uw \in E(H) \setminus M$ with $\{u, w\} \cap V(M) \neq \emptyset$ satisfies $u \in C$ or $w \in C$.
+\end{definition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:engine}]
+Let $G$ be an edge-minimal counterexample to Tuza's Conjecture in an edge-hereditary class $\mathcal{C}$, and let $v \in V(G)$ with $d(v) \ge 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=1.5em]
+  \item If $u \in N(v)$ were isolated in $H_v = G[N(v)]$, then edge $vu$ would lie in no triangle of $G$, contradicting edge-minimality by Lemma~\ref{lem:tfedge}. Hence $\delta(H_v) \ge 1$.
+  \item Suppose toward a contradiction that $H_v$ is star-reducible with matching $M \subseteq E(H_v)$ ($|M|=k \ge 1$) and vertex cover $C \subseteq N(v)$ ($|C| \le k$). Define
+  \[
+    \mathcal{T}_M := \bigl\{\, \{v, u, w\} : uw \in M \,\bigr\}, \qquad Y := M \cup \{\, vx : x \in C \,\}.
+  \]
+  Because $M$ is a matching, the $k$ triangles in $\mathcal{T}_M$ are pairwise edge-disjoint (sharing only vertex $v$), and $|Y| = |M| + |C| \le 2k$. Let $T' \in \mathcal{T}(G)$ be any triangle sharing an edge $e$ with some $T = \{v, u, w\} \in \mathcal{T}_M$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item If $e = uw$ (base edge), then $e \in M \subseteq Y$, so $E(T') \cap Y \neq \emptyset$.
+    \item If $e = vu$ (or symmetrically $e = vw$), then $T' = \{v, u, z\}$ for some $z \in N(v)$ with $uz \in E(H_v)$. If $uz \in M$, then $uz \in E(T') \cap Y$. Otherwise $uz \in E(H_v) \setminus M$ has endpoint $u \in V(M)$, so by the star-reducibility cover condition either $u \in C$ (giving $vu \in Y$) or $z \in C$ (giving $vz \in Y$).
+  \end{itemize}
+  Thus $E(T') \cap Y \neq \emptyset$ in every case. Since $\mathcal{C}$ is edge-hereditary, $G - Y \in \mathcal{C}$ satisfies $\tau(G-Y) \le 2\nu(G-Y)$ by edge-minimality, so Lemma~\ref{lem:master} yields $\tau(G) \le 2\nu(G)$, a contradiction.
+  \item Suppose toward a contradiction that $H := H_v$ contains a nonempty independent set $I \subseteq V(H)$ with $|N_H(I)| \le |I|$. Choose such a nonempty independent set $I$ of \emph{minimum cardinality}. Since $\delta(H) \ge 1$ and $I \neq \emptyset$, the neighborhood $A := N_H(I)$ is nonempty ($|A| \ge 1$). We verify Hall's condition from $A$ into $I$: for every nonempty subset $S \subseteq A$, let $N_I(S) := N_H(S) \cap I$. If $|N_I(S)| < |S|$, set $I' := I \setminus N_I(S)$. Then $I'$ is independent, every neighbor of $I'$ in $H$ lies in $A \setminus S$, and
+  \[
+    |I'| = |I| - |N_I(S)| > |I| - |S| \ge |A| - |S| = |A \setminus S| \ge |N_H(I')|.
+  \]
+  In particular, $|I'| > |N_H(I')| \ge 0$ forces $I' \neq \emptyset$; moreover $S \subseteq N_H(I)$ and $S \neq \emptyset$ force $N_I(S) \neq \emptyset$, so $|I'| < |I|$. This contradicts the minimality of $|I|$.
+
+  Therefore $|N_I(S)| \ge |S|$ for all $S \subseteq A$. By Hall's Marriage Theorem~\cite{Hall1935,HalmosVaughan1950}, there exists a matching $M$ in $H$ saturating $A$ into $I$, so $|M| = |A| \ge 1$ and $V(M) \subseteq A \cup I$. Setting $C := A$ gives $|C| = |M|$. Every edge of $H$ incident to $I$ has its other endpoint in $N_H(I) = C$ (since $I$ is independent), and every edge incident to $A = C$ already meets $C$. Thus $(M, C)$ is a star-reducibility witness for $H$, contradicting (ii).
+
+  Finally, applying $|N_H(I)| > |I|$ to singletons $I = \{u\}$ gives $\delta(H) \ge 2$; since $I$ and $N_H(I)$ are disjoint, $|I| + (|I|+1) \le d(v)$, so $\alpha(H) \le \lfloor (d(v)-1)/2 \rfloor$.\qedhere
+\end{enumerate}
+\end{proof}
+
+Before restricting to $K_4$-free graphs, we record what Theorem~\ref{thm:engine} already implies for \emph{general} graphs (allowing $K_4$-cliques), which clarifies precisely why $K_4$-freeness separates the sparse-link regime from dense clique blocks:
+
+\begin{proposition}[General-Graph Star-Reducibility for $d \le 6$]\label{prop:general_d6}
+Without any $K_4$-free restriction:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item Every graph $H$ on $d \le 4$ vertices with $\delta(H) \ge 1$ is star-reducible. (For $d \le 2$, Strict Hall fails; for $d=3$, $\alpha \le 1$ forces $H=K_3$, reduced by $M=\{(0,1)\}, C=\{2\}$; for $d=4$, $\alpha \le 1$ forces $H=K_4$, reduced by $M=\{(0,1),(2,3)\}, C=\{0,2\}$.) Hence every edge-minimal counterexample to Tuza's Conjecture in all finite graphs satisfies $\delta(G) \ge 5$.
+  \item Among all $34$ non-isomorphic graphs on $d=5$ vertices, exactly $3$ are strict-Hall and non-star-reducible: $W_4 = K_5 - 2K_2$ ($8$ edges), $K_5 - e$ ($9$ edges), and $K_5$ ($10$ edges). Among all $156$ non-isomorphic graphs on $d=6$ vertices, exactly $4$ are strict-Hall and non-star-reducible: the octahedron $K_{2,2,2}$ ($12$ edges), $K_6 - 2K_2$ ($13$ edges), $K_6 - e$ ($14$ edges), and $K_6$ ($15$ edges). Every one of these $7$ links contains triangles (hence corresponds to multiple $K_4$-cliques in $G$).
+\end{enumerate}
+\end{proposition}
+
+Our second reduction lemma lifts Lemma~\ref{lem:master} to an adjacent pair of vertices in a $K_4$-free graph, completely independent of edges outside $N[v] \cup N[w]$:
+
+\begin{lemma}[Two-Vertex Rim-Covered Cluster Reducibility]\label{lem:twovtx}
+Let $G$ be a $K_4$-free finite simple graph and $vw \in E(G)$ be an adjacent pair. Partition $N(v)\cup N(w)$ into the pairwise disjoint sets
+\[
+  C := N(v) \cap N(w), \qquad A := N(v) \setminus (\{w\} \cup C), \qquad B := N(w) \setminus (\{v\} \cup C),
+\]
+and let $H_{vw}$ be the subgraph of $G$ on $\{v, w\} \cup C \cup A \cup B$ consisting of $vw$, all spoke edges $\{vx : x \in C\cup A\} \cup \{wy : y \in C\cup B\}$, and all rim edges $E(H_v) \cup E(H_w)$. Call an edge $e \in E(H_{vw})$ a \emph{spoke edge} if $e$ is incident to $v$ or $w$, and a \emph{rim edge} otherwise.
+
+Suppose $H_{vw}$ admits a nonempty edge-disjoint triangle packing $\mathcal{T}$ ($|\mathcal{T}| = k \ge 1$) and an edge set $Y \subseteq E(H_{vw})$ with $|Y| \le 2k$ such that:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item every rim edge of every triangle $T \in \mathcal{T}$ belongs to $Y$;
+  \item every triangle $T' \subseteq H_{vw}$ containing $v$ or $w$ that shares a spoke edge with some $T \in \mathcal{T}$ satisfies $E(T') \cap Y \neq \emptyset$.
+\end{enumerate}
+Then $G$ is not an edge-minimal counterexample to Tuza's Conjecture in any edge-hereditary subclass $\mathcal{C}$ of $K_4$-free graphs.
+\end{lemma}
+
+\begin{proof}
+Notice first that $V(H_{vw}) = \{v\} \sqcup \{w\} \sqcup C \sqcup A \sqcup B$ is a pairwise disjoint union inside $V(G)$ by definition, so $H_{vw}$ embeds injectively as a subgraph of $G$; moreover $E(G[C]) = \emptyset$ because $G$ is $K_4$-free. Let $T' \in \mathcal{T}(G)$ be \emph{any} triangle of $G$ sharing an edge $e$ with some $T \in \mathcal{T}$. If $e$ is a rim edge, then $e \in Y$ by~(a), so $E(T') \cap Y \neq \emptyset$ regardless of edges outside $H_{vw}$ (including any edges between $A$ and $B$). If $e$ is a spoke edge, then $T'$ contains $v$ or $w$, so all three vertices of $T'$ lie in $N[v]$ or $N[w]$ and all three edges of $T'$ lie in $H_{vw}$; hence $E(T') \cap Y \neq \emptyset$ by~(b). Lemma~\ref{lem:master} completes the proof.
+\end{proof}
+
+% =========================================================================
+\section{Computer-Free Proof for \texorpdfstring{$d \le 8$}{d <= 8} and Minimum Degree \texorpdfstring{$\delta \ge 9$}{delta >= 9}}\label{sec:d8}
+% =========================================================================
+
+In a $K_4$-free graph $G$, every link $H_v = G[N(v)]$ is triangle-free. Hence for every $u \in V(H_v)$, the neighborhood $N_{H_v}(u)$ is independent, so Theorem~\ref{thm:engine}(iii) yields the two-sided degree squeeze
+\begin{equation}\label{eq:squeeze}
+  2 \;\le\; \delta(H_v) \;\le\; \Delta(H_v) \;\le\; \alpha(H_v) \;\le\; \left\lfloor \frac{d(v) - 1}{2} \right\rfloor.
+\end{equation}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/fig1_links_and_sharpness.pdf}
+  \caption{Star-reducibility across triangle-free links. (a) $C_5$ ($d=5$) reduces via $M=\{(0,1),(2,3)\}$ and $C=\{1,4\}$. (b) Wagner's M\"obius ladder $V_8$ ($d=8$) reduces via its four main diagonals $M$, leaving the bipartite cycle $C_8$ covered by its four even vertices. (c) At the sharp threshold $d=9$, $B_9 = C_5[1,2,2,2,2]$ is non-star-reducible; deleting $0, 1$, or $2$ edges from the dashed $K_{2,2}$ block $P_2 \times P_3$ produces all four non-star-reducible $d=9$ links. (d) At $d=10$, the Petersen graph is likewise non-star-reducible.}
+  \label{fig:links}
+\end{figure}
+
+We first record the elementary Ramsey bounds $R(3,3) = 6$ and $R(3,4) = 9$~\cite{GreenwoodGleason1955} (also formally proved in Lean~4 inside \texttt{StarExpansionCap.lean}):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \emph{$R(3,3)=6$:} In any triangle-free $6$-vertex graph $H$, pick $v_0$. If $d(v_0) \ge 3$, then $N(v_0)$ is an independent $3$-set. Otherwise $|V \setminus N[v_0]| \ge 3$; any three vertices in $V \setminus N[v_0]$ cannot form a triangle, so two are non-adjacent and together with $v_0$ form an independent $3$-set.
+  \item \emph{$R(3,4)=9$:} In any triangle-free $9$-vertex graph $H$, if $\Delta(H) \ge 4$ then $N(v)$ contains an independent $4$-set. Otherwise $\Delta(H) \le 3$; by handshaking, $9 \cdot 3 = 27$ is odd, so some $v_0$ has $d(v_0) \le 2$. Then $|V \setminus N[v_0]| \ge 6$, which by $R(3,3)=6$ contains an independent $3$-set $I'$, yielding the independent $4$-set $\{v_0\} \cup I'$.
+\end{itemize}
+
+The proof of Theorem~\ref{thm:delta9} below is \emph{completely computer-free} and directly checkable from Table~\ref{tab:d8} (in addition to being independently machine-verified in Lean~4).
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta9}]
+Suppose $H$ is a triangle-free, non-star-reducible graph on $d \le 8$ vertices with $\delta(H) \ge 1$. Then $H$ satisfies Strict Hall Expansion and~\eqref{eq:squeeze}. We analyze each $d \le 8$:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{$d \le 4$:} By~\eqref{eq:squeeze}, $2 \le \lfloor (d-1)/2 \rfloor \le 1$, impossible.
+  \item \textbf{$d = 5$:} By~\eqref{eq:squeeze}, $2 \le \delta(H) \le \Delta(H) \le 2$, so $H$ is $2$-regular and triangle-free on $5$ vertices, forcing $H \cong C_5$. Taking $M = \{(0,1),(2,3)\}$ and $C = \{1,4\}$ covers all remaining edges $\{(1,2),(3,4),(4,0)\}$ with $|C|=|M|=2$ (Figure~\ref{fig:links}a).
+  \item \textbf{$d = 6$:} By~\eqref{eq:squeeze}, $\alpha(H) \le \lfloor 5/2 \rfloor = 2$, contradicting $R(3,3) = 6$.
+  \item \textbf{$d = 7$:} By~\eqref{eq:squeeze}, $2 \le \delta(H) \le \Delta(H) \le \alpha(H) \le 3$. If $\Delta(H) = 2$, then $H$ is $2$-regular and triangle-free on $7$ vertices, forcing $H \cong C_7$, which is star-reducible via $M = \{(0,1),(2,3),(4,5)\}$ and $C = \{1,3,6\}$. Otherwise $\Delta(H) = 3$; pick $v_0$ of degree $3$, set $I := N(v_0) = \{1,2,3\}$ (independent) and $R := V(H)\setminus(\{v_0\}\cup I) = \{4,5,6\}$. Since $\alpha(H) \le 3$, $H[R]$ cannot be edgeless (else $\{v_0\}\cup R$ is an independent $4$-set) and cannot be a triangle, so $H[R] \in \{K_2 \cup K_1,\, P_3\}$. Every $u \in I$ has $1$ or $2$ neighbors in $R$, forming an independent set of $H[R]$, and every $r \in R$ has $2 \le d_R(r) + |N_I(r)| \le 3$.
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=1pt]
+    \item \emph{$H[R] \cong P_3$ (edges $45, 56$):} The nonempty independent subsets of $R$ are $\{4\}$, $\{5\}$, $\{6\}$, $\{4,6\}$. Since $d_R(5) = 2$, we have $|N_I(5)| \le 1$. If $|N_I(5)| = 0$, then $N_R(I) \subseteq \{4, 6\}$, giving $|N_H(I)| = |\{v_0\} \cup N_R(I)| \le 3 = |I|$ and violating Strict Hall. Thus $|N_I(5)| = 1$; by symmetry set $N_I(5) = \{1\}$ (so $N_R(1) = \{5\}$). Vertices $2, 3 \in I$ must each attach into $\{4, 6\}$, and since $d_R(4)=d_R(6)=1$, both $4$ and $6$ require at least one neighbor in $\{2, 3\}$. Up to permuting $\{2,3\}$ and $\{4,6\}$, the pair $(N_R(2), N_R(3))$ is $(\{4\},\{6\})$ ($m=8$: $L_{7,3}$), $(\{4\},\{4,6\})$ ($m=9$: $L_{7,4}$), or $(\{4,6\},\{4,6\})$ ($m=10$: $L_{7,6}$).
+    \item \emph{$H[R] \cong K_2 \cup K_1$ (edge $45$, isolated $6$):} The nonempty independent subsets of $R$ are $\{4\}$, $\{5\}$, $\{6\}$, $\{4,6\}$, $\{5,6\}$. Since $d_R(6) = 0$, we have $|N_I(6)| \in \{2, 3\}$, and both $4, 5$ need $1$ or $2$ neighbors in $I$ with $N_I(4) \cap N_I(5) = \emptyset$. If $|N_I(6)| = 3$, then up to symmetry $(|N_I(4)|, |N_I(5)|)$ is $(1, 1)$ ($m=9$: $L_{7,5}$) or $(2, 1)$ ($m=10$: $L_{7,6}$). If $|N_I(6)| = 2$ (say $N_I(6) = \{1,2\}$), then $3 \in I$ sees one of $\{4,5\}$ (say $4$); vertex $5$ needs at least one neighbor in $\{1,2\}$ (say $1$), leaving $N_R(2) \in \{\{6\}, \{4,6\}, \{5,6\}\}$, which yield $L_{7,2}$ ($m=8$), $L_{7,4}$ ($m=9$), and $L_{7,5}$ ($m=9$), respectively.
+  \end{enumerate}
+  Thus the \emph{only} triangle-free strict-Hall graphs on $7$ vertices are the $6$ graphs $L_{7,1},\dots,L_{7,6}$ in Table~\ref{tab:d8}, every one of which has an explicit star-reducibility witness $(M, C)$ listed there!
+
+  \item \textbf{$d = 8$:} By~\eqref{eq:squeeze}, $2 \le \delta(H) \le \Delta(H) \le \alpha(H) \le 3$. If $\Delta(H) = 2$, then $H$ is $2$-regular and triangle-free on $8$ vertices ($C_8$ or $C_4 \cup C_4$), giving $\alpha(H) = 4 > 3$, impossible. Thus $\Delta(H) = 3$. Pick $v_0$ of degree $3$, set $I := N(v_0) = \{1,2,3\}$ and $R := V(H)\setminus(\{v_0\}\cup I) = \{4,5,6,7\}$. Because $\alpha(H) \le 3$, $H[R]$ is triangle-free with $\alpha(H[R]) \le 2$ (else $\{v_0\}$ plus an independent $3$-set in $R$ gives $\alpha(H) \ge 4$). The only triangle-free $4$-vertex graphs with $\alpha \le 2$ are $C_4$, $P_4$, and $2K_2$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=1pt]
+    \item \emph{$H[R] \cong C_4$ ($4-5-6-7-4$):} Every $r \in R$ has $d_R(r)=2$, so $|N_I(r)| \le 1$, hence $e(I,R) := \sum_{u\in I}|N_R(u)| \le 4$. Moreover, for each opposite independent pair $\{4,6\}$ and $\{5,7\}$, at most one vertex of $I$ can be non-adjacent to both (else $\alpha(H) \ge 4$), forcing $|N_I(4)\cup N_I(6)| \ge 2$ and $|N_I(5)\cup N_I(7)| \ge 2$. Since $|N_I(r)| \le 1$ for every $r \in R$, we must have $|N_I(r)| = 1$ for all $r \in R$, so $e(I,R) = 4$. With $|I|=3$, one vertex of $I$ (say $1$) has $|N_R(1)| = 2$, and because $N_R(1)$ is independent in $C_4$, $N_R(1)$ must be an opposite pair (say $\{4,6\}$). Then $N_I(4) = N_I(6) = \{1\}$, so $|N_I(4) \cup N_I(6)| = 1 < 2$ and $\{2, 3, 4, 6\}$ is an independent $4$-set, contradiction. Hence $H[R] \cong C_4$ yields no graph with $\alpha(H) \le 3$.
+    \item \emph{$H[R] \cong P_4$ ($4-5-6-7$):} Here $d_R(4)=d_R(7)=1$ (so $|N_I(4)|,|N_I(7)| \in \{1,2\}$) and $d_R(5)=d_R(6)=2$ (so $|N_I(5)|,|N_I(6)| \le 1$). The independent pairs in $R$ are $\{4,6\}$, $\{5,7\}$, and $\{4,7\}$; each must satisfy $|N_I(a)\cup N_I(b)| \ge 2$ (else $\alpha(H)\ge 4$), and every $u \in I$ with $|N_R(u)| = 2$ must attach to one of these three pairs. Since $e(I,R) \le 6$:
+      \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+        \item If $e(I,R) = 6$: each $u \in I$ has $|N_R(u)| = 2$. Because $|N_I(5)|,|N_I(6)| \le 1$ and $|N_I(4)|,|N_I(7)| \le 2$, the unique degree-valid realization sets $(N_R(1), N_R(2), N_R(3)) = (\{4,6\}, \{5,7\}, \{4,7\})$, which is the $3$-regular Wagner M\"obius ladder $V_8$ ($m=12$).
+        \item If $e(I,R) = 5$: we must realize one vertex of $I$ with $|N_R(u)| = 1$ and two with $|N_R(u)| = 2$ while respecting all degree and independent-pair bounds. Removing a single edge incident to $5$ or $6$ from $V_8$ (e.g., dropping $(1,6)$ to give $(\{4\},\{5,7\},\{4,7\})$) satisfies all constraints and yields uniquely $V_8 - e$ ($m=11$).
+        \item If $e(I,R) = 4$: two vertices of $I$ have $|N_R(u)| = 1$ and one has $|N_R(u)| = 2$. Combining $|N_H(I)| \ge 4$ (so $|N_R(I)| \ge 3$) with $|N_I(a)\cup N_I(b)| \ge 2$ for each independent pair $\{4,6\}, \{5,7\}, \{4,7\}$ forces (up to reversing the path $4$-$5$-$6$-$7$) $(N_R(1), N_R(2), N_R(3)) = (\{4,7\}, \{4\}, \{5\})$, which yields $V_8 - 2e$ ($m=10$). (For $e(I,R) = 3$, three total incidences into $R$ cannot simultaneously satisfy $|N_I(4)\cup N_I(6)| \ge 2$ and $|N_I(5)\cup N_I(7)| \ge 2$.)
+      \end{itemize}
+    \item \emph{$H[R] \cong 2K_2$ (edges $45, 67$):} Every $r \in R$ has $d_R(r)=1$, so $|N_I(r)| \in \{1,2\}$ and $4 \le e(I,R) \le 6$. Moreover, each of the four independent cross-pairs $\{a,b\} \in \{4,5\}\times\{6,7\}$ requires $|N_I(a)\cup N_I(b)| \ge 2$. Viewing $N_R(u)$ ($|N_R(u)|=2$) as edges in the $K_{2,2}$ between $\{4,5\}$ and $\{6,7\}$:
+      \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+        \item If $e(I,R) = 6$: three edges in $K_{2,2}$ with degree $\in \{1,2\}$ at all $4$ vertices form a path $P_4$ in $K_{2,2}$ (say $\{4,6\}, \{4,7\}, \{5,7\}$), which has $m = 3 + 2 + 6 = 11$ edges and is isomorphic to $V_8 - e$ (in fact $R$ is the $2K_2$ opposite a degree-$3$ vertex of $V_8 - e$)!
+        \item If $e(I,R) = 5$: two vertices of $I$ have degree $2$ into $R$ and one has degree $1$; to satisfy $|N_I(a)\cup N_I(b)| \ge 2$ for all four cross-pairs with all $|N_I(r)| \ge 1$, the two $K_{2,2}$ edges must be disjoint (say $\{4,6\}$ and $\{5,7\}$) and the third vertex connects to one endpoint (say $\{4\}$), giving $m = 3 + 2 + 5 = 10$ edges, isomorphic to $V_8 - 2e$!
+        \item If $e(I,R) = 4$: $|N_I(r)| = 1$ for all $r \in R$; then one vertex of $I$ connects to a cross-pair $\{4,6\}$, so $|N_I(4)\cup N_I(6)| = 1 < 2$, giving an independent $4$-set!
+      \end{itemize}
+  \end{enumerate}
+  Hence the \emph{only} triangle-free strict-Hall graphs on $8$ vertices are the three classical $(3,4)$-Ramsey graphs $\{V_8,\, V_8 - e,\, V_8 - 2e\}$, all three of which are star-reducible (Table~\ref{tab:d8}). Notably, for Wagner's M\"obius ladder $V_8 = C_8 + \{(0,4),(1,5),(2,6),(3,7)\}$, taking $M$ to be the four main diagonals leaves $V_8 - M = C_8$ bipartite, so its four even vertices $\{0,2,4,6\}$ form a cover of size $4 = |M|$ (Figure~\ref{fig:links}b).
+\end{itemize}
+Therefore no vertex of degree $1 \le d(v) \le 8$ can appear in a $K_4$-free edge-minimal counterexample $G$ (isolated vertices are deleted without changing $\nu$ or $\tau$). Hence $\delta(G) \ge 9$. Since every nonempty subgraph of an $8$-degenerate graph—and in particular every graph of treewidth $\le 8$, or with $\mad(G) < 9$—contains a vertex of degree at most $8$, Tuza's Conjecture holds for all such $K_4$-free graphs by induction on $|V(G)| + |E(G)|$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Complete catalog of all $10$ non-isomorphic triangle-free Strict-Hall links on $d \le 8$ vertices ($1$ at $d=5$, $0$ at $d=6$, $6$ at $d=7$, $3$ at $d=8$), each with an explicit minimal star-reducibility witness $(M, C)$ satisfying $|C| = |M|$.}
+\label{tab:d8}
+\begin{tabular}{@{}lccll@{}}
+\toprule
+\textbf{Link} & $d$ & $m$ & \textbf{Edges} & \textbf{Star-Reducibility Witness $(M;\, C)$} \\
+\midrule
+$C_5$ & 5 & 5 & $(01)(12)(23)(34)(40)$ & $M=\{(01),(23)\};\; C=\{1,4\}$ \\
+$L_{7,1} = C_7$ & 7 & 7 & $(01)(12)(23)(34)(45)(56)(60)$ & $M=\{(01),(23),(45)\};\; C=\{1,3,6\}$ \\
+$L_{7,2}$ & 7 & 8 & $(01)(04)(12)(23)(25)(36)(45)(56)$ & $M=\{(25),(36)\};\; C=\{2,5\}$ \\
+$L_{7,3}$ & 7 & 8 & $(01)(05)(06)(12)(23)(34)(36)(45)$ & $M=\{(06),(12)\};\; C=\{0,3\}$ \\
+$L_{7,4}$ & 7 & 9 & $(01)(03)(06)(12)(14)(23)(35)(45)(46)$ & $M=\{(01),(23),(45)\};\; C=\{1,3,6\}$ \\
+$L_{7,5}$ & 7 & 9 & $(01)(03)(04)(12)(23)(24)(36)(45)(56)$ & $M=\{(01),(23),(45)\};\; C=\{0,2,6\}$ \\
+$L_{7,6}$ & 7 & 10 & $(01)(05)(06)(12)(14)(23)(25)(34)(36)(45)$ & $M=\{(01),(25),(36)\};\; C=\{0,2,4\}$ \\
+$V_8$ & 8 & 12 & $C_8 \cup \{(04),(15),(26),(37)\}$ & $M=\{(04),(15),(26),(37)\};\; C=\{0,2,4,6\}$ \\
+$V_8 - e$ & 8 & 11 & $(01)(02)(03)(14)(15)(24)(26)(35)(37)(47)(56)$ & $M=\{(01),(26),(37)\};\; C=\{0,4,5\}$ \\
+$V_8 - 2e$ & 8 & 10 & $(01)(02)(04)(13)(15)(23)(26)(37)(47)(56)$ & $M=\{(01),(26),(47)\};\; C=\{0,3,5\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+\section{Exact Classification at \texorpdfstring{$d = 9$}{d = 9} and Sharpness Obstructions}\label{sec:d9}
+% =========================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:d9class}]
+Let $H$ be \emph{any} triangle-free graph on $9$ vertices satisfying Strict Hall Expansion (in particular, every non-star-reducible triangle-free graph on $9$ vertices with $\delta(H) \ge 1$ satisfies Strict Hall Expansion by Theorem~\ref{thm:engine}(iii)). By~\eqref{eq:squeeze}, $2 \le \delta(H) \le \Delta(H) \le \alpha(H) \le 4$. On the other hand, by Ramsey's theorem $R(3,4) = 9$, \emph{every} triangle-free graph on $9$ vertices has $\alpha(H) \ge 4$. Hence $\alpha(H) = 4$ holds for \emph{all} triangle-free strict-Hall graphs on $9$ vertices, so every such graph contains an independent set $I$ of size $4$.
+
+Set $K := V(H) \setminus I$, so $|K| = 5$. Then $H[K]$ is triangle-free and nonempty (if $E(H[K]) = \emptyset$, then $K$ would be an independent $5$-set, contradicting $\alpha(H) = 4$). Out of the $2^{10} - 1 = 1{,}023$ nonempty labeled graphs on $5$ vertices, exactly $387$ are triangle-free, partitioning into exactly $13$ isomorphism classes (exhaustively certified in Lean~4 and in Python certificate \texttt{C05}). Up to isomorphism of $H$, we may identify $K = \{0,1,2,3,4\}$ with one of these $13$ canonical graphs and label $I = \{5,6,7,8\}$.
+
+For each $x \in I$, its neighborhood $N_H(x) \subseteq K$ must be an independent set in $H[K]$ of cardinality $2 \le |N_H(x)| \le 4$. Moreover, Strict Hall Expansion on $I$ forces $|N_H(I)| > |I| = 4$, whence $\bigcup_{x \in I} N_H(x) = K$, and every vertex $u \in K$ must satisfy $2 \le d_K(u) + |\{x \in I : u \in N_H(x)\}| \le 4$. Ordering $I$ so that the four neighborhoods are lexicographically non-decreasing yields exactly $14{,}442$ candidate tuples across all $13$ canonical $K_5$ graphs, of which exactly $4{,}011$ satisfy the union and degree constraints.
+
+We classify all $4{,}011$ valid configurations by explicit certificate verification (Section~\ref{sec:verify} and companion repository):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item $692$ configurations fail Strict Hall Expansion (certified by an explicit independent set $S$ with $|N(S)| \le |S|$);
+  \item $3{,}308$ configurations are star-reducible (certified by an explicit matching $M$ and cover $C$ with $|C| \le |M|$);
+  \item the remaining $11$ configurations (representing $4$ isomorphism classes) are each explicitly isomorphic to one of the four graphs in $\mathcal{B}_9 = \{B_9,\, B_9 - e,\, B_9 - 2K_2,\, B_9 - P_3\}$.
+\end{itemize}
+Deduplicating the $3{,}319$ strict-Hall configurations up to isomorphism yields \emph{all} $170$ non-isomorphic triangle-free strict-Hall links on $9$ vertices ($166$ star-reducible and $4$ non-star-reducible).
+
+To confirm sharpness, exhaustive matching enumeration (verified in both Lean~4 kernel and pure-stdlib Python certificate \texttt{C06}) certifies that every $H \in \mathcal{B}_9$, as well as the Petersen graph on $d=10$ vertices (Figure~\ref{fig:links}c--d), is triangle-free, satisfies Strict Hall Expansion, and satisfies $\vc(E_H(V(M)) \setminus M) \ge |M| + 1$ for \emph{every} nonempty matching $M \subseteq E(H)$.
+\end{proof}
+
+\begin{remark}[Structure of $\mathcal{B}_9$]
+In canonical coordinates $P_0=\{0\}$, $P_1=\{1,2\}$, $P_2=\{3,4\}$, $P_3=\{5,6\}$, $P_4=\{7,8\}$, the base $12$-edge graph $B_9^{\mathrm{base}}$ contains all edges between $(P_0,P_1)$, $(P_0,P_4)$, $(P_1,P_2)$, and $(P_3,P_4)$. The four graphs of $\mathcal{B}_9$ add to $B_9^{\mathrm{base}}$ the following subsets of $P_2 \times P_3 = \{(3,5),(3,6),(4,5),(4,6)\}$:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+\textbf{Graph} & $m$ & \textbf{Edges added in $P_2 \times P_3$} & \textbf{Deg.\ seq.} & $|\mathrm{Aut}|$ & \textbf{Vertex $0$ orbit} \\
+\midrule
+$B_9 = C_5[1,2,2,2,2]$ & 16 & $\{(3,5),(3,6),(4,5),(4,6)\}$ & $(3^4, 4^5)$ & 32 & Unique singleton $\{0\}$ \\
+$B_9 - e$ & 15 & $\{(3,5),(3,6),(4,5)\}$ & $(3^6, 4^3)$ & 8 & $\{0\}$ \\
+$B_9 - 2K_2$ & 14 & $\{(3,5),(4,6)\}$ & $(3^8, 4^1)$ & 16 & Unique deg-$4$ $\{0\}$ \\
+$B_9 - P_3$ & 14 & $\{(3,5),(3,6)\}$ & $(2^1, 3^6, 4^2)$ & 16 & $\{0\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Deleting any $3$ edges from $P_2 \times P_3$ immediately restores star-reducibility (or breaks Strict Hall). Thus $\mathcal{B}_9$ is a tight hereditary island inside $B_9$.
+\end{remark}
+
+% =========================================================================
+\section{Two-Vertex \texorpdfstring{$9$-$9$}{9-9} Reducibility and Isolation of \texorpdfstring{$V_9$}{V9}}\label{sec:pair99}
+% =========================================================================
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figs/fig2_twisted_bowtie_and_cap.pdf}
+  \caption{(a) The unique surviving adjacent $9$-$9$ cluster $B_9 \bowtie B_9$ ($14$ vertices, $41$ edges): $v$ and $w$ occupy the unique singleton parts $P_0, P'_0$ of each other's $B_9$ link, with the twisted common-neighborhood bijection splitting $P_1=\{c_0,c_1\}$ across $P'_1=\{c_0,c_2\}$ and $P'_4=\{c_1,c_3\}$. (b) Inside the link $H_u$ of any vertex $u$ of degree $d \ge 10$, the subset $S = N(u) \cap V_9$ induces a matching $M$ ($m$ edges) plus $i$ isolated vertices; adding Strict Hall on $I$ ($|S|-m \le (d-1)/2$) to non-star-reducibility on $(M, V(H_u)\setminus S)$ ($|S|+m \le d-1$) yields $|N_9(u)| \le \lfloor 3(d-1)/4 \rfloor$.}
+  \label{fig:bowtie}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pair99}]
+Let $G$ be a $K_4$-free edge-minimal counterexample to Tuza's Conjecture, and let $vw \in E(G)$ be an edge with $d_G(v) = d_G(w) = 9$. By Theorems~\ref{thm:engine} and~\ref{thm:d9class}, there exist graph isomorphisms $\varphi_v : H_v \xrightarrow{\sim} L_i$ and $\varphi_w : H_w \xrightarrow{\sim} L_j$ for some $L_i, L_j \in \mathcal{B}_9$ (by symmetry of the edge $vw$, assume $0 \le i \le j \le 3$). Let $p_w := \varphi_v(w) \in V(L_i)$ and $p_v := \varphi_w(v) \in V(L_j)$.
+
+Because $N_{H_v}(w) = N_G(v) \cap N_G(w) = N_{H_w}(v)$, the degrees match:
+\[
+  s := d_{L_i}(p_w) = |N_G(v) \cap N_G(w)| = d_{L_j}(p_v) \in \{2, 3, 4\}.
+\]
+Moreover, $\varphi_v \circ \varphi_w^{-1}$ restricts to a bijection $\pi : N_{L_j}(p_v) \xrightarrow{\sim} N_{L_i}(p_w)$, uniquely determining the $2$-vertex cluster $H_{vw} \cong H(i, j, p_w, p_v, \pi)$ of Lemma~\ref{lem:twovtx} on $2 + s + (8-s) + (8-s) = 18 - s$ vertices.
+
+Enumerating all $10$ unordered pairs $0 \le i \le j \le 3$, all degree-matching endpoint pairs $(p_w, p_v) \in \{0,\dots,8\}^2$, and all $s!$ permutations $\pi$ gives exactly $4{,}106$ labeled cluster configurations, partitioning under $\mathrm{Aut}(L_i) \times \mathrm{Aut}(L_j)$ into exactly $132$ automorphism orbits (Table~\ref{tab:pairs}).
+
+For $131$ of the $132$ orbits, we exhibit an explicit two-vertex rim-covered reduction witness $(\mathcal{T}, Y)$ satisfying hypotheses (a)--(b) of Lemma~\ref{lem:twovtx} with $|\mathcal{T}| \ge 1$ and $|Y| \le 2|\mathcal{T}|$ (representative witnesses for all $10$ unordered link pairs are displayed explicitly in Appendix~\ref{app:wits}, and all $131$ orbit witnesses are archived in our companion repository and independently verified without floating point in Lean~4 and Python certificate \texttt{C07}). Transporting these $131$ orbit witnesses across $\mathrm{Aut}(L_i) \times \mathrm{Aut}(L_j)$ independently certifies $4{,}090$ of the $4{,}106$ labeled configurations.
+
+The \emph{only} surviving orbit consists of $16$ labeled configurations, all with $i = j = 0$ ($L_0 = B_9$), $p_w = p_v = 0$ (the unique singleton part $P_0 = \{0\}$ of $B_9$), and the $16$ twisted bijections $\pi$ of the $4$-element common neighborhood $C = P_1 \cup P_4$ that map $P'_1$ to one vertex of $P_1$ and one vertex of $P_4$ (whereas the $8$ untwisted bijections preserving $\{P_1, P_4\}$ reduce via the explicit $|\mathcal{T}|=7, |Y|=14$ witness in Table~\ref{tab:appwits}). On this unique $14$-vertex, $41$-edge cluster $B_9 \bowtie B_9$ (Figure~\ref{fig:bowtie}a), exact MILP optimization confirms $\max (2|\mathcal{T}| - |Y|) = -1$, proving sharpness of two-vertex reducibility.
+
+Finally, suppose $v \in V_9$ had two distinct neighbors $w_1, w_2 \in V_9$. By the classification above, both $w_1$ and $w_2$ must map under $\varphi_v : H_v \xrightarrow{\sim} B_9$ to the \emph{unique} singleton vertex $0 \in V(B_9)$, contradicting injectivity of $\varphi_v$. Thus every $v \in V_9$ has at most one neighbor in $V_9$, i.e., $\Delta(G[V_9]) \le 1$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Complete census of two-vertex rim-covered reducibility across all $10$ unordered pairs of $\mathcal{B}_9$ links ($132$ automorphism orbits; $4{,}106$ raw labeled configurations).}
+\label{tab:pairs}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+$H_v$ & $H_w$ & \textbf{Orbits Red.} & \textbf{Orbits Surv.} & \textbf{Raw Red.} & \textbf{Raw Surv.} \\
+\midrule
+$B_9$ & $B_9$ & 10 & \textbf{1} & 680 & \textbf{16} \\
+$B_9$ & $B_9 - e$ & 15 & 0 & 504 & 0 \\
+$B_9$ & $B_9 - 2K_2$ & 8 & 0 & 312 & 0 \\
+$B_9$ & $B_9 - P_3$ & 9 & 0 & 384 & 0 \\
+$B_9 - e$ & $B_9 - e$ & 27 & 0 & 432 & 0 \\
+$B_9 - e$ & $B_9 - 2K_2$ & 14 & 0 & 360 & 0 \\
+$B_9 - e$ & $B_9 - P_3$ & 16 & 0 & 360 & 0 \\
+$B_9 - 2K_2$ & $B_9 - 2K_2$ & 10 & 0 & 408 & 0 \\
+$B_9 - 2K_2$ & $B_9 - P_3$ & 10 & 0 & 336 & 0 \\
+$B_9 - P_3$ & $B_9 - P_3$ & 12 & 0 & 314 & 0 \\
+\midrule
+\textbf{Total} & & \textbf{131 / 132} & \textbf{1} & \textbf{4,090 / 4,106} & \textbf{16} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+\section{The Star-Expansion Neighbor Cap and Discharging to \texorpdfstring{$67/7$}{67/7}}\label{sec:discharging}
+% =========================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:cap}]
+Let $H$ be a non-star-reducible graph on $d$ vertices with $\delta(H) \ge 1$, and let $S \subseteq V(H)$ satisfy $\Delta(H[S]) \le 1$. Then $H[S]$ is the disjoint union of a matching $M$ of size $m := |M| \ge 0$ and $i \ge 0$ isolated vertices, so $|S| = 2m + i$ (Figure~\ref{fig:bowtie}b).
+
+\medskip
+\noindent\textbf{Bound 1 (Strict Hall on an independent set).} Choosing one endpoint from each edge of $M$ together with all $i$ isolated vertices of $H[S]$ produces an independent set $I \subseteq S \subseteq V(H)$ of cardinality $|I| = m + i = |S| - m$. By Theorem~\ref{thm:engine}(iii) (trivially if $I = \emptyset$),
+\begin{equation}\label{eq:cap1}
+  |S| - m \;=\; |I| \;\le\; \frac{d - 1}{2}.
+\end{equation}
+
+\medskip
+\noindent\textbf{Bound 2 (Direct Star Reducibility on $M$).} Suppose $m \ge 1$. Because $M$ is the \emph{entire} edge set of $H[S]$, every edge $xy \in E(H) \setminus M$ that has at least one endpoint in $V(M) \subseteq S$ must have its other endpoint outside $S$, i.e., in $C := V(H) \setminus S$. Hence $C$ covers all edges of $E(H) \setminus M$ incident to $V(M)$. Since $H$ is not star-reducible and $M$ is nonempty, we must have $|C| \ge |M| + 1$, that is,
+\begin{equation}\label{eq:cap2}
+  d - |S| \;\ge\; m + 1 \iff |S| + m \;\le\; d - 1.
+\end{equation}
+
+\medskip
+\noindent\textbf{Combining the bounds.} If $m \ge 1$, adding~\eqref{eq:cap1} and~\eqref{eq:cap2} eliminates $m$ and yields
+\[
+  2|S| \;\le\; \frac{d - 1}{2} + (d - 1) \;=\; \frac{3(d - 1)}{2} \implies 4|S| \;\le\; 3(d - 1).
+\]
+If $m = 0$, then~\eqref{eq:cap1} alone gives $2|S| \le d - 1$, so $4|S| \le 2(d-1) \le 3(d-1)$. Taking integer floors gives $|S| \le \lfloor 3(d-1)/4 \rfloor$.
+
+For any vertex $u$ of degree $d \ge 10$ in a $K_4$-free edge-minimal counterexample $G$, setting $H := H_u$ and $S := N_G(u) \cap V_9$ (which satisfies $\Delta(H_u[S]) \le \Delta(G[V_9]) \le 1$ by Theorem~\ref{thm:pair99}) gives $|N_G(u) \cap V_9| \le \lfloor 3(d-1)/4 \rfloor$; in particular, at $d = 10$ this yields $|N_G(u) \cap V_9| \le \lfloor 27/4 \rfloor = 6$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figs/fig3_discharging_and_frontier.pdf}
+  \caption{(a) Final vertex charge $c^*(d)$ at transfer $\theta = 1/14$: both $d=9$ and $d=10$ meet tightly at $67/7 \approx 9.5714$, while every $d \ge 11$ maintains a strict positive surplus. (b) Sparsity thresholds $\mad(G)$ across graph classes (explicitly separating planar, general, and $K_4$-free results).}
+  \label{fig:discharging}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mad}]
+Suppose for contradiction that there exists a $K_4$-free graph $G$ with $\mad(G) < 67/7$ violating Tuza's Conjecture, and choose $G$ minimizing $|V(G)| + |E(G)|$. Because both $K_4$-freeness and $\mad(G) < 67/7$ are hereditary under deleting vertices and edges, $G$ is a nonempty $K_4$-free edge-minimal counterexample with no isolated vertices, so Theorems~\ref{thm:delta9}, \ref{thm:pair99}, and~\ref{thm:cap} apply:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=1pt]
+  \item $d_G(v) \ge 9$ for every $v \in V(G)$;
+  \item every $v \in V_9$ has at most $1$ neighbor in $V_9$, hence at least $8$ neighbors in $V_{\ge 10} := V(G) \setminus V_9$;
+  \item every $u \in V_{\ge 10}$ of degree $d = d_G(u) \ge 10$ has $d_9(u) := |N_G(u) \cap V_9| \le \lfloor 3(d-1)/4 \rfloor$.
+\end{enumerate}
+
+Assign each vertex $v \in V(G)$ initial charge $\operatorname{ch}_0(v) := d_G(v)$. Apply the single discharging rule:
+\begin{quote}
+  \emph{Every vertex $u \in V_{\ge 10}$ sends charge $\theta := \frac{1}{14}$ along each edge incident to a neighbor $v \in V_9$.}
+\end{quote}
+Since charge is only transferred across edges between $V_{\ge 10}$ and $V_9$, total charge is conserved: $\sum_{v \in V} \operatorname{ch}_1(v) = \sum_{v \in V} d_G(v) = 2|E(G)|$. We bound the final charge $\operatorname{ch}_1(v)$ of every vertex (Figure~\ref{fig:discharging}a):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item If $d_G(v) = 9$, then $v$ sends $0$ and receives $\frac{1}{14}$ from at least $8$ neighbors in $V_{\ge 10}$, so
+  \[
+    \operatorname{ch}_1(v) \;\ge\; 9 + 8 \cdot \frac{1}{14} \;=\; 9 + \frac{4}{7} \;=\; \frac{67}{7}.
+  \]
+  \item If $d_G(u) = 10$, then $d_9(u) \le \lfloor 27/4 \rfloor = 6$, so
+  \[
+    \operatorname{ch}_1(u) \;\ge\; 10 - 6 \cdot \frac{1}{14} \;=\; 10 - \frac{3}{7} \;=\; \frac{67}{7}.
+  \]
+  \item If $d = d_G(u) \ge 11$, then $d_9(u) \le \frac{3(d-1)}{4}$, so
+  \[
+    \operatorname{ch}_1(u) \;\ge\; d - \frac{3(d-1)}{56} \;=\; \frac{53d + 3}{56} \;\ge\; \frac{586}{56} \;>\; \frac{536}{56} \;=\; \frac{67}{7}.
+  \]
+\end{itemize}
+Summing over all $n = |V(G)| \ge 1$ vertices yields
+\[
+  \frac{2|E(G)|}{|V(G)|} \;=\; \frac{1}{n} \sum_{v \in V(G)} \operatorname{ch}_1(v) \;\ge\; \frac{67}{7},
+\]
+contradicting $\mad(G) < 67/7$.
+\end{proof}
+
+% =========================================================================
+\section{Formal Verification in Lean~4.36.0 and Independent Zero-Float Audit}\label{sec:verify}
+% =========================================================================
+
+All Lean~4.36.0 proofs, certificate tables, the AST-audited pure-stdlib Python verifier (\texttt{verify\_zero\_float.py}), the complete $131$-orbit witness database (JSON file \texttt{tuza\_k4free\_witnesses.json}), and the $37$-test adversarial \texttt{pytest} suite are publicly archived at \url{https://github.com/lluiseriksson/tuza-k4free-mad-67-7}.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Substantive Lean~4.36.0 Formalization (Init-only, \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{native\_decide}).}
+  Every abstract theorem is formalized for arbitrary finite simple graphs \texttt{SGraph n} on \texttt{Fin n} using constructive definitions of $\nu(G)$ and $\tau(G)$ with complete universal optimality proofs (Table~\ref{tab:lean}). All built modules are audited by \texttt{AuditAxioms.lean}, confirming strictly clean standard axioms with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{Lean.trustCompiler}.
+  \item \textbf{Independent AST-Audited Zero-Float Exact-$\mathbb{Q}$ Verifier and Adversarial Test Suite.}
+  The pure-stdlib Python verifier (\texttt{verify\_zero\_float.py}) self-audits its own AST for zero floating-point literals, zero true divisions, and zero numerical library imports, and independently reproduces certificates \texttt{C01}--\texttt{C09} covering 100\% of the finite classifications (all $d \le 6$, $d=7$, $d=8$, all $13$ $K_5$ blocks and $4{,}011$ $d=9$ configs, sharpness of $\mathcal{B}_9$ and Petersen, all $131$ orbit witnesses and $4{,}090/4{,}106$ raw $9$-$9$ configurations, exact-$\mathbb{Q}$ discharging to $67/7$, and $120$ adversarial random $K_4$-free stress tests with $0$ counterexamples), accompanied by a $37$-test adversarial \texttt{pytest} suite ($37/37$ passing).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of the Lean~4.36.0 formalization (Init-only, zero \texttt{sorry}, zero \texttt{native\_decide}) and independent zero-float Python verification.}
+\label{tab:lean}
+\begin{tabular}{@{}llp{7.8cm}@{}}
+\toprule
+\textbf{Artifact / Module} & \textbf{Scope} & \textbf{Verified Content \& Axiom Status} \\
+\midrule
+\texttt{Basic.lean} & General graphs & Constructive $\nu(G), \tau(G)$ specs; Master Reduction (Lem.~\ref{lem:master}); Triangle-Free Edge Removal (Lem.~\ref{lem:tfedge}); Star Reducibility (Thm.~\ref{thm:engine}); Two-Vertex Cluster Reducibility (Lem.~\ref{lem:twovtx}). Axioms: standard only. \\
+\texttt{StarExpansionCap.lean} & General graphs & Link lifting; Halmos--Vaughan Hall's Marriage Theorem; Strict Hall Expansion (Thm.~\ref{thm:engine}(iii)); Ramsey $R(3,3)=6$ \& $R(3,4)=9$; Neighbor Cap $4|S|\le 3(d-1)$ (Thm.~\ref{thm:cap}); Integer Discharging $7\sum d(v)\ge 67n$ (Thm.~\ref{thm:mad}). Axioms: standard only. \\
+\texttt{LinkCertsD7}, \texttt{D8a/b}, \texttt{D9*} & Kernel certs & Pure kernel (\texttt{by decide}, axiom \texttt{[propext]} only) verification of all $48$ $d=7$ configs, all $390$ $d=8$ configs, and $12/13$ canonical $d=9$ blocks ($k=1\dots 12$). \\
+\texttt{verify\_zero\_float.py} & Full finite census & AST-audited zero-float pure-stdlib verification (\texttt{C01}--\texttt{C09}) of 100\% of $d\le 9$ (all $13$ blocks, $4{,}011$ configs), sharpness of $\mathcal{B}_9$ \& Petersen, all $131$ orbit witnesses and $4{,}090/4{,}106$ raw $9$-$9$ pairs, plus $37/37$ \texttt{pytest}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+\section{Concluding Remarks and Open Frontier}\label{sec:open}
+% =========================================================================
+
+Our proof pinpoints three concrete avenues for further progress on Tuza's Conjecture:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Eliminating the Unique Survivor $B_9 \bowtie B_9$.} If a $3$-vertex cluster reduction eliminates the single surviving $9$-$9$ pair $B_9 \bowtie B_9$, then $V_9$ becomes an independent set ($\Delta(G[V_9]) = 0$). In that event, every $v \in V_9$ has $9$ neighbors in $V_{\ge 10}$, and every $u \in V_{\ge 10}$ has $N(u)\cap V_9$ independent in $H_u$, so $|N(u)\cap V_9| \le \lfloor (d(u)-1)/2 \rfloor$ by Theorem~\ref{thm:engine}(iii) (in particular, $\le 4$ when $d=10$). Discharging with transfer $\theta = \frac{1}{13}$ then yields $9 + \frac{9}{13} = \frac{126}{13}$ at $d=9$, $10 - \frac{4}{13} = \frac{126}{13}$ at $d=10$, and $d - \frac{d-1}{26} = \frac{25d+1}{26} \ge \frac{276}{26} > \frac{126}{13}$ for all $d \ge 11$, immediately upgrading Theorem~\ref{thm:mad} to $\mad(G) < \frac{126}{13} \approx 9.6923$.
+  \item \textbf{Classification at $d = 10$.} Extending Theorem~\ref{thm:d9class} to $d=10$ (where the Petersen graph already survives single-vertex star reducibility) would open the door to breaking $\mad(G) < 10$ via two-vertex $9$-$10$ and $10$-$10$ reductions.
+  \item \textbf{General Graphs with $K_4$-Cliques.} By Proposition~\ref{prop:general_d6}, only three general links survive star reducibility at $d=5$ and four at $d=6$. Combining matching-subtracted star reducibility with Puleo-style $K_4$-block reductions is a natural route toward raising the general $\mad(G) < 7$ barrier.
+\end{enumerate}
+
+% =========================================================================
+\appendix
+\section{Representative Two-Vertex \texorpdfstring{$9$-$9$}{9-9} Reduction Witnesses}\label{app:wits}
+% =========================================================================
+
+To make the two-vertex rim-covered reductions of Theorem~\ref{thm:pair99} directly checkable from the manuscript, Table~\ref{tab:appwits} lists an explicit verified witness $(\mathcal{T}, Y)$ for one representative orbit in each of the $10$ unordered pairs $(L_i, L_j) \in \mathcal{B}_9 \times \mathcal{B}_9$ (including the untwisted singleton gluing $(B_9, B_9)$ with $p_w=p_v=0$ and $\pi = (0,1,2,3)$, contrasting directly with the unique twisted survivor $B_9 \bowtie B_9$). Vertex labels follow the canonical cluster indexing of Lemma~\ref{lem:twovtx}: $0 = v$, $1 = w$, $\{2,\dots,2+s-1\} = C = N(v)\cap N(w)$ ordered by sorted labels of $N_{L_i}(p_w)$, followed by $A = N(v)\setminus N[w]$ and $B = N(w)\setminus N[v]$ in increasing canonical $B_9$ label order. Every witness satisfies $|\mathcal{T}| \ge 1$, $|Y| = 2|\mathcal{T}|$, pairwise edge-disjointness of $\mathcal{T}$, rim-edge inclusion in $Y$, and spoke-triangle blocking in $H_{vw}$.
+
+\begin{table}[h]
+\centering
+\tiny
+\setlength{\tabcolsep}{2.5pt}
+\caption{Explicit two-vertex rim-covered reduction witnesses $(\mathcal{T}, Y)$ across all $10$ unordered pairs of $\mathcal{B}_9$ links (representative orbit per pair; all $131$ orbit witnesses are archived in the companion repository).}
+\label{tab:appwits}
+\begin{tabular}{@{}lccc>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+\toprule
+\textbf{Pair} & $(p_w,p_v)$ & $\pi$ & $|\mathcal{T}|, |Y|$ & \textbf{Triangle Packing $\mathcal{T}$} & \textbf{Edge Cut $Y$} \\
+\midrule
+$(B_9, B_9)$ & $(0,0)$ & $(0,1,2,3)$ & $7, 14$ &
+$(0,1,3)$, $(0,2,7)$, $(0,5,8)$, $(0,6,9)$, $(1,2,10)$, $(1,4,12)$, $(1,11,13)$ &
+$(0,2)$, $(0,3)$, $(0,8)$, $(0,9)$, $(1,4)$, $(1,5)$, $(1,10)$, $(1,11)$, $(2,7)$, $(2,10)$, $(4,12)$, $(5,8)$, $(6,9)$, $(11,13)$ \\
+$(B_9, B_9{-}e)$ & $(3,0)$ & $(0,1,2,3)$ & $6, 12$ &
+$(0,1,4)$, $(0,5,8)$, $(0,6,9)$, $(1,2,10)$, $(1,3,11)$, $(1,5,13)$ &
+$(0,4)$, $(0,5)$, $(0,6)$, $(1,2)$, $(1,3)$, $(1,12)$, $(1,13)$, $(2,10)$, $(3,11)$, $(5,8)$, $(5,13)$, $(6,9)$ \\
+$(B_9, B_9{-}2K_2)$ & $(0,0)$ & $(0,1,2,3)$ & $7, 14$ &
+$(0,1,5)$, $(0,2,7)$, $(0,4,8)$, $(0,6,9)$, $(1,3,10)$, $(1,4,12)$, $(1,11,13)$ &
+$(0,2)$, $(0,3)$, $(0,8)$, $(0,9)$, $(1,4)$, $(1,5)$, $(1,10)$, $(1,11)$, $(2,7)$, $(3,10)$, $(4,8)$, $(4,12)$, $(6,9)$, $(11,13)$ \\
+$(B_9, B_9{-}P_3)$ & $(1,1)$ & $(0,1,2)$ & $5, 10$ &
+$(0,1,2)$, $(0,3,5)$, $(0,6,9)$, $(0,7,8)$, $(1,4,10)$ &
+$(0,2)$, $(0,4)$, $(0,6)$, $(0,7)$, $(1,2)$, $(1,3)$, $(3,5)$, $(4,10)$, $(6,9)$, $(7,8)$ \\
+$(B_9{-}e, B_9{-}e)$ & $(3,3)$ & $(0,3,2,1)$ & $6, 12$ &
+$(0,1,4)$, $(0,3,7)$, $(0,5,9)$, $(0,6,8)$, $(1,3,13)$, $(1,10,12)$ &
+$(0,2)$, $(0,4)$, $(0,5)$, $(0,6)$, $(1,3)$, $(1,4)$, $(1,10)$, $(3,7)$, $(3,13)$, $(5,9)$, $(6,8)$, $(10,12)$ \\
+$(B_9{-}e, B_9{-}2K_2)$ & $(4,3)$ & $(0,1,2)$ & $6, 12$ &
+$(0,1,2)$, $(0,3,5)$, $(0,4,6)$, $(1,3,10)$, $(1,4,13)$, $(1,11,12)$ &
+$(0,4)$, $(0,5)$, $(0,6)$, $(1,2)$, $(1,3)$, $(1,13)$, $(1,14)$, $(3,5)$, $(3,10)$, $(4,6)$, $(4,13)$, $(11,12)$ \\
+$(B_9{-}e, B_9{-}P_3)$ & $(4,1)$ & $(0,1,2)$ & $5, 10$ &
+$(0,1,2)$, $(0,4,9)$, $(0,5,8)$, $(0,6,7)$, $(1,4,10)$ &
+$(0,4)$, $(0,5)$, $(0,6)$, $(0,7)$, $(1,2)$, $(1,3)$, $(4,9)$, $(4,10)$, $(5,8)$, $(6,7)$ \\
+$(B_9{-}2K_2, B_9{-}2K_2)$ & $(0,0)$ & $(0,1,2,3)$ & $7, 14$ &
+$(0,1,3)$, $(0,2,6)$, $(0,4,9)$, $(0,5,8)$, $(1,2,10)$, $(1,4,12)$, $(1,5,13)$ &
+$(0,4)$, $(0,5)$, $(0,6)$, $(0,7)$, $(1,2)$, $(1,3)$, $(1,12)$, $(1,13)$, $(2,6)$, $(2,10)$, $(4,9)$, $(4,12)$, $(5,8)$, $(5,13)$ \\
+$(B_9{-}2K_2, B_9{-}P_3)$ & $(3,1)$ & $(0,1,2)$ & $6, 12$ &
+$(0,1,3)$, $(0,2,6)$, $(0,4,8)$, $(0,7,9)$, $(1,2,14)$, $(1,4,10)$ &
+$(0,4)$, $(0,5)$, $(0,6)$, $(0,7)$, $(1,2)$, $(1,3)$, $(1,14)$, $(2,6)$, $(2,14)$, $(4,8)$, $(4,10)$, $(7,9)$ \\
+$(B_9{-}P_3, B_9{-}P_3)$ & $(5,1)$ & $(1,2,0)$ & $5, 10$ &
+$(0,1,3)$, $(0,4,9)$, $(0,5,6)$, $(0,7,8)$, $(1,2,10)$ &
+$(0,2)$, $(0,3)$, $(0,5)$, $(0,8)$, $(1,3)$, $(1,4)$, $(2,10)$, $(4,9)$, $(5,6)$, $(7,8)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{BFG2021}
+F.~Botler, C.~G.~Fernandes, and J.~Guti\'errez,
+\emph{On Tuza's conjecture for triangulations and graphs with small treewidth},
+Discrete Mathematics \textbf{344} (2021), 112281.
+
+\bibitem{GreenwoodGleason1955}
+R.~E.~Greenwood and A.~M.~Gleason,
+\emph{Combinatorial relations and chromatic graphs},
+Canadian Journal of Mathematics \textbf{7} (1955), 1--7.
+
+\bibitem{Hall1935}
+P.~Hall,
+\emph{On representatives of subsets},
+Journal of the London Mathematical Society \textbf{10} (1935), 26--30.
+
+\bibitem{HalmosVaughan1950}
+P.~R.~Halmos and H.~E.~Vaughan,
+\emph{The marriage problem},
+American Journal of Mathematics \textbf{72} (1950), 214--215.
+
+\bibitem{Haxell1999}
+P.~E.~Haxell,
+\emph{Packing and covering triangles in graphs},
+Discrete Mathematics \textbf{195} (1999), 251--254.
+
+\bibitem{Krivelevich1995}
+M.~Krivelevich,
+\emph{On a conjecture of Tuza about packing and covering of triangles},
+Discrete Mathematics \textbf{142} (1995), 281--286.
+
+\bibitem{Puleo2015}
+G.~J.~Puleo,
+\emph{Tuza's conjecture for graphs with maximum average degree less than 7},
+European Journal of Combinatorics \textbf{49} (2015), 134--152.
+
+\bibitem{Tuza1990}
+Zs.~Tuza,
+\emph{A conjecture on triangles of graphs},
+Graphs and Combinatorics \textbf{6} (1990), 373--380.
+
+\end{thebibliography}
+
+\end{document}

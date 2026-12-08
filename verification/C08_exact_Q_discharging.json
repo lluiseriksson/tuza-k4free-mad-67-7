@@ -1,0 +1,10 @@
+{
+  "cert_id": "C08_exact_Q_discharging",
+  "d10_charge": "67/7",
+  "d9_charge": "67/7",
+  "mad_threshold": "67/7",
+  "min_d11_to_500_charge": "21/2",
+  "passed": true,
+  "sha256": "72434552672ef992c0e41f001556c152a69d3a11885e6ec14954bbc7cc8c8858",
+  "theta": "1/14"
+}

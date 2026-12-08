@@ -1,0 +1,8 @@
+{
+  "cert_id": "C09_adversarial_k4free_stress",
+  "counterexamples": 0,
+  "graphs_tested": 120,
+  "max_tau_over_nu": "4/3",
+  "passed": true,
+  "sha256": "cd65d435ceec4bfd6f5952e0f1ba8ad2b83c17d092e23787b7dbea8560f2eda5"
+}

@@ -1,0 +1,42 @@
+{
+  "cert_id": "C06_sharpness_B9_and_Petersen",
+  "graphs": {
+    "B9_full": {
+      "m": 16,
+      "n": 9,
+      "star_reducible": false,
+      "strict_hall": true,
+      "tf": true
+    },
+    "B9_minus_2K2": {
+      "m": 14,
+      "n": 9,
+      "star_reducible": false,
+      "strict_hall": true,
+      "tf": true
+    },
+    "B9_minus_P3": {
+      "m": 14,
+      "n": 9,
+      "star_reducible": false,
+      "strict_hall": true,
+      "tf": true
+    },
+    "B9_minus_e": {
+      "m": 15,
+      "n": 9,
+      "star_reducible": false,
+      "strict_hall": true,
+      "tf": true
+    },
+    "Petersen": {
+      "m": 15,
+      "n": 10,
+      "star_reducible": false,
+      "strict_hall": true,
+      "tf": true
+    }
+  },
+  "passed": true,
+  "sha256": "3c751d9d61b53f016b6d9801a04ba6892dc1bae72b1826e5a02af3d0845a00e3"
+}

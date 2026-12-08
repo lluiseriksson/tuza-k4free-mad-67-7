@@ -1,0 +1,10 @@
+{
+  "all_survivors_unique_singleton_B9_full": true,
+  "cert_id": "C07_raw_9_9_4090_of_4106",
+  "orbit_witnesses": 131,
+  "passed": true,
+  "raw_total": 4106,
+  "raw_verified": 4090,
+  "sha256": "45e06564ceb721dd17dd86e60c57350aee32010a3f5d0c12fe6432179dcd1ba5",
+  "survivors": 16
+}

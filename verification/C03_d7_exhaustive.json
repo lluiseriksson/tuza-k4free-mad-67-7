@@ -1,0 +1,8 @@
+{
+  "cert_id": "C03_d7_exhaustive",
+  "delta3_deg_valid_checked": 48,
+  "non_iso_strict_hall": 6,
+  "non_star_reducible": 0,
+  "passed": true,
+  "sha256": "aba1eb70e532316b3711e62b23f7505b0f8e065033d4ddf87b6b8a625e9c7320"
+}
